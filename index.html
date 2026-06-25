@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Yönlendiriliyor…</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:flex;align-items:center;justify-content:center;
+       font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1115;color:#e6e6e6}
+  .box{text-align:center}
+  .spin{width:34px;height:34px;border:3px solid #2a2f3a;border-top-color:#4c8dff;
+        border-radius:50%;margin:0 auto 14px;animation:s 0.8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  a{color:#4c8dff}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="spin"></div>
+  <div id="msg">Yönlendiriliyor…</div>
+</div>
+<script>
+(async function () {
+  var id = new URLSearchParams(location.search).get("id");
+  var msg = document.getElementById("msg");
+  if (!id) { msg.textContent = "Geçersiz bağlantı (id yok)."; return; }
+  try {
+    var res = await fetch("links.json?t=" + Date.now(), { cache: "no-store" });
+    var map = await res.json();
+    var entry = map[id];
+    var url = entry && (entry.url || (typeof entry === "string" ? entry : null));
+    if (url) {
+      location.replace(url);
+    } else {
+      msg.innerHTML = "Bu QR henüz bir adrese bağlı değil.";
+    }
+  } catch (e) {
+    msg.textContent = "Hata oluştu, lütfen tekrar deneyin.";
+  }
+})();
+</script>
+</body>
+</html>
